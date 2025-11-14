@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # 1. Nosso App FastAPI
+  app:
+    build: .
+    container_name: fastapi_app
+    ports:
+      - "8000:8000" # Expõe a porta do app para acessarmos em localhost:8000
+    volumes:
+      - ./src:/app/src # Mapeia nosso código para dentro do container
+    env_file:
+      - .env
+    depends_on:
+      - cache
+      - mailhog
+    # O comando que inicia o servidor Uvicorn com reload
+    command: pdm run uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # 2. Redis (Nosso banco de códigos temporários)
+  cache:
+    image: redis:7-alpine
+    container_name: redis_cache
+    ports:
+      - "6379:6379" # Expõe a porta do Redis (opcional, bom para debug)
+
+  # 3. MailHog (Nosso servidor de email falso)
+  mailhog:
+    image: mailhog/mailhog
+    container_name: mailhog_server
+    ports:
+      - "1025:1025" # Porta SMTP (onde o app envia o email)
+      - "8025:8025" # Interface Web (onde vemos os emails)
